@@ -7591,21 +7591,26 @@ void MainWindow::setupActions()
 			.icon(QStringLiteral("zoom-original"))
 			.noDefaultShortcutWithTitle(tr("Timeline: reset zoom"));
 	QAction *keyFrameSetLayer =
-		makeAction("key-frame-set-layer", tr("Set Key Frame to Current Layer"))
+		makeAction(
+			"key-frame-set-layer",
+			tr("Set Key Frame(s) to Current Layer", nullptr, 1))
 			.icon("keyframe")
 			.shortcut("Ctrl+Shift+F");
 	QAction *keyFrameSetEmpty =
-		makeAction("key-frame-set-empty", tr("Set Blank Key Frame"))
+		makeAction(
+			"key-frame-set-empty", tr("Set Blank Key Frame(s)", nullptr, 1))
 			.icon("keyframe-disable")
 			.shortcut("Ctrl+Shift+B");
-	QAction *keyFrameCut = makeAction("key-frame-cut", tr("Cut Key Frame"))
-							   .icon("edit-cut")
-							   .noDefaultShortcut();
-	QAction *keyFrameCopy = makeAction("key-frame-copy", tr("Copy Key Frame"))
-								.icon("edit-copy")
-								.noDefaultShortcut();
+	QAction *keyFrameCut =
+		makeAction("key-frame-cut", tr("Cut Key Frame(s)", nullptr, 1))
+			.icon("edit-cut")
+			.noDefaultShortcut();
+	QAction *keyFrameCopy =
+		makeAction("key-frame-copy", tr("Copy Key Frame(s)", nullptr, 1))
+			.icon("edit-copy")
+			.noDefaultShortcut();
 	QAction *keyFramePaste =
-		makeAction("key-frame-paste", tr("Paste Key Frame"))
+		makeAction("key-frame-paste", tr("Paste Key Frame(s)", nullptr, 1))
 			.icon("edit-paste")
 			.noDefaultShortcut();
 	QVector<QAction *> keyFrameColors;
@@ -7621,11 +7626,12 @@ void MainWindow::setupActions()
 			.icon("configure")
 			.shortcut("Ctrl+Shift+P");
 	QAction *keyFrameDeleteLayer =
-		makeAction("key-frame-delete", tr("Delete Key Frame"))
+		makeAction("key-frame-delete", tr("Delete Key Frame(s)", nullptr, 1))
 			.icon("keyframe-remove")
 			.shortcut("Ctrl+Shift+G");
 	QAction *keyFrameUnassign =
-		makeAction("key-frame-unassign", tr("Unassign Key Frame"))
+		makeAction(
+			"key-frame-unassign", tr("Unassign Key Frame(s)", nullptr, 1))
 			.icon("drawpile_keyframe_unlink")
 			.noDefaultShortcut();
 	QAction *keyFrameExposureIncrease =
