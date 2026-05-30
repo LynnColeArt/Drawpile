@@ -42,7 +42,7 @@ extern "C" {
 
 namespace widgets {
 
-enum class TimelineTool { Normal, Exposure };
+enum class TimelineTool { Normal, Select, Exposure };
 enum class TrackAction { None, ToggleVisible, ToggleOnionSkin, ToggleMoveLock };
 enum class TargetHeader { None, Header, RangeFirst, RangeLast };
 enum class TargetSide { None, Left, Right };
@@ -767,13 +767,18 @@ struct TimelineWidget::Private {
 		setModifiers(event->modifiers());
 	}
 
-	bool isCurrentExposureTool()
+	bool isCurrentExposureTool() const
 	{
 		if(currentTool == TimelineTool::Exposure) {
 			return modifiersDown != Qt::AltModifier;
 		} else {
 			return modifiersDown == Qt::AltModifier;
 		}
+	}
+
+	bool isCurrentSelectTool() const
+	{
+		return currentTool == TimelineTool::Select;
 	}
 
 	void updateExposureToolState(const QVector<canvas::TimelineTrack> &tracks)
@@ -1843,7 +1848,9 @@ void TimelineWidget::mouseMoveEvent(QMouseEvent *event)
 		}
 	} else if(
 		d->pressedHeader != TargetHeader::None && target.frameIndex != -1) {
-		setCurrent(0, target.frameIndex, true, true, d->moveSelectionAction);
+		setCurrent(
+			d->isCurrentSelectTool() ? target.trackId : 0, target.frameIndex,
+			true, true, d->moveSelectionAction);
 	}
 
 	if(needsUpdate) {
@@ -1888,6 +1895,7 @@ void TimelineWidget::mousePressEvent(QMouseEvent *event)
 			updateCursor();
 			update();
 		} else if(
+			!d->isCurrentSelectTool() &&
 			d->keyFrameBy(target.trackId, target.frameIndex) &&
 			!d->trackMoveLockedById(target.trackId)) {
 			drag = Drag::KeyFrame;
@@ -1936,7 +1944,9 @@ void TimelineWidget::mouseDoubleClickEvent(QMouseEvent *event)
 		} else if(
 			target.frameIndex != -1 && target.trackId != 0 &&
 			!d->isCurrentExposureTool()) {
-			if(d->currentKeyFrame()) {
+			if(d->isCurrentSelectTool()) {
+				// Nothing, this just selects the double-clicked frame.
+			} else if(d->currentKeyFrame()) {
 				showKeyFrameProperties();
 			} else if(d->editable) {
 				d->actions.keyFrameCreateLayer->trigger();
@@ -2902,6 +2912,8 @@ void TimelineWidget::switchTool(QAction *action)
 	TimelineTool tool;
 	if(action == d->actions.timelineToolExposure) {
 		tool = TimelineTool::Exposure;
+	} else if(action == d->actions.timelineToolSelect) {
+		tool = TimelineTool::Select;
 	} else {
 		tool = TimelineTool::Normal;
 	}
@@ -3061,7 +3073,7 @@ void TimelineWidget::updateCursor()
 {
 	if(d->pressedHeader == TargetHeader::RangeFirst ||
 	   d->pressedHeader == TargetHeader::RangeLast ||
-	   (d->currentTool == TimelineTool::Normal &&
+	   (d->currentTool != TimelineTool::Exposure &&
 		(d->hoverTarget.header == TargetHeader::RangeFirst ||
 		 d->hoverTarget.header == TargetHeader::RangeLast) &&
 		!d->isCurrentExposureTool())) {
@@ -3877,6 +3889,13 @@ void TimelineWidget::applyMouseTarget(
 			selectionAction = SelectionAction::Retain;
 		} else if(right) {
 			selectionAction = SelectionAction::ReplaceIfNotSelected;
+		} else if(d->isCurrentSelectTool()) {
+			if(event->type() == QEvent::MouseButtonDblClick) {
+				selectionAction = SelectionAction::Replace;
+			} else {
+				selectionAction = SelectionAction::ToggleIfNotSelected;
+				d->pendingSelectionAction = PendingSelectionAction::Deselect;
+			}
 		} else if(event) {
 			Qt::KeyboardModifiers mods = event->modifiers();
 			if(mods.testFlag(Qt::ShiftModifier)) {

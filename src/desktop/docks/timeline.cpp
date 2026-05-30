@@ -131,6 +131,8 @@ void Timeline::setUpTitleWidget(
 	addTitleButton(
 		titlebar, actions.timelineToolNormal, GroupedToolButton::GroupLeft);
 	addTitleButton(
+		titlebar, actions.timelineToolSelect, GroupedToolButton::GroupCenter);
+	addTitleButton(
 		titlebar, actions.timelineToolExposure, GroupedToolButton::GroupRight);
 
 	titlebar->addStretch();

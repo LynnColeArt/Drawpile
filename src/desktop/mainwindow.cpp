@@ -7566,11 +7566,16 @@ void MainWindow::setupActions()
 			.icon("kdenlive-show-video")
 			.noDefaultShortcut();
 	QAction *timelineToolNormal =
-		makeAction("timeline-tool-normal", tr("Select"))
+		makeAction("timeline-tool-normal", tr("Edit"))
 			.icon(QStringLiteral("cursor-arrow"))
-			.noDefaultShortcutWithTitle(tr("Timeline tool: select"))
+			.noDefaultShortcutWithTitle(tr("Timeline tool: edit"))
 			.checkable()
 			.checked();
+	QAction *timelineToolSelect =
+		makeAction("timeline-tool-select", tr("Select"))
+			.icon(QStringLiteral("edit-select-lasso"))
+			.noDefaultShortcutWithTitle(tr("Timeline tool: select"))
+			.checkable();
 	QAction *timelineToolExposure =
 		makeAction("timeline-tool-exposure", tr("Exposure"))
 			.icon(QStringLiteral("drawpile_exposure"))
@@ -7685,6 +7690,7 @@ void MainWindow::setupActions()
 	// clang-format on
 	QActionGroup *timelineToolGroup = new QActionGroup(this);
 	timelineToolGroup->addAction(timelineToolNormal);
+	timelineToolGroup->addAction(timelineToolSelect);
 	timelineToolGroup->addAction(timelineToolExposure);
 
 	QActionGroup *layerKeyFrameGroup = new QActionGroup{this};
@@ -7798,6 +7804,7 @@ void MainWindow::setupActions()
 		{
 			timelineToolGroup,
 			timelineToolNormal,
+			timelineToolSelect,
 			timelineToolExposure,
 			timelineZoomIn,
 			timelineZoomOut,

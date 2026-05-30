@@ -30,6 +30,7 @@ public:
 	struct Actions {
 		QActionGroup *timelineToolGroup = nullptr;
 		QAction *timelineToolNormal = nullptr;
+		QAction *timelineToolSelect = nullptr;
 		QAction *timelineToolExposure = nullptr;
 		QAction *timelineZoomIn = nullptr;
 		QAction *timelineZoomOut = nullptr;
